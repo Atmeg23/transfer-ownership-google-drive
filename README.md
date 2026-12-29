@@ -1,87 +1,111 @@
-# 🚀 Transfer Ownership Google Drive Otomatis (Full Shortcut & 1-Folder Focus)
+<div align='center'>
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Atmeg23/transfer-ownership-google-drive/blob/main/V1_1_Transfer_Ownership_Automatic.ipynb)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+# Transfer Ownership Google Drive
 
-Solusi otomatis untuk **memindahkan kepemilikan (transfer ownership)** seluruh file dan struktur folder Google Drive dari **akun pengirim** (atau Shared Drive) ke **akun Google tujuan** menggunakan Google Colab — lengkap dengan dukungan **Shortcut**, **verifikasi sebelum salin**, **anti-duplikat**, dan **laporan CSV**.
+Pindahin isi folder Google Drive dari akun lama ke akun baru lewat Google Colab.
 
----
+<a href='https://colab.research.google.com/github/Atmeg23/transfer-ownership-google-drive/blob/main/V1_1_Transfer_Ownership_Automatic.ipynb'>
+<img src='https://img.shields.io/badge/BUKA%20DI%20COLAB-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white'>
+</a>
+<a href='https://github.com/Atmeg23/transfer-ownership-google-drive/blob/main/LICENSE'>
+<img src='https://img.shields.io/github/license/Atmeg23/transfer-ownership-google-drive?style=for-the-badge'>
+</a>
 
-## ✨ Fitur Utama
+</div>
 
-- **⚡ 1-Klik via Google Colab:** Tidak perlu install library atau setup server — cukup buka di Colab, isi ID/URL folder, dan jalankan.
-- **🔗 Input Fleksibel (ID atau URL):** Bisa langsung menempelkan **Folder ID** maupun **URL folder Google Drive** secara utuh.
-- **🔀 Dukungan Penuh Shortcut:** Mengenali dan memproses **Folder Asli**, **Shortcut Folder**, **File Asli**, dan **Shortcut File** (`application/vnd.google-apps.shortcut`) — termasuk shortcut berantai hingga 5 level.
-- **🎯 Verifikasi Owner Akurat (Anti False-Positive):** Kepemilikan (`Owner`) selalu dicek pada **target asli**, bukan pada objek shortcut.
-- **📂 Alur Fokus 1 Folder (`Verify → Langsung Pindahkan`):**
-  1. Memindai & memverifikasi isi **1 folder penuh** terlebih dahulu.
-  2. Di **Mode 2**, langsung menyalin semua file yang belum berpindah di folder tersebut sebelum lanjut ke subfolder berikutnya secara terstruktur (*depth-first*).
-- **🛡️ Pengaman Lengkap:**
-  - **Anti-Loop:** Mendeteksi shortcut melingkar (*cycle*) agar tidak terjadi rekursi tanpa akhir.
-  - **Anti-Nesting:** Mencegah `TARGET_FOLDER_ID` berada di dalam `SOURCE_FOLDER_ID`.
-  - **Validasi Izin & Kuota:** Mengecek izin tulis pada folder tujuan sebelum mulai, serta berhenti rapi jika penyimpanan penuh (`storageQuotaExceeded`).
-  - **Smart Retry & Rate-Limit Backoff:** Otomatis melakukan *exponential backoff* jika terkena limit API Google Drive (`429` / `userRateLimitExceeded`).
-- **📊 Dashboard & Laporan CSV:** Menampilkan ringkasan visual di Colab dan menyimpan `laporan_verifikasi.csv` (UTF-8 BOM, siap dibuka di Microsoft Excel / Google Sheets), bahkan jika proses dihentikan di tengah jalan.
+<br />
 
 ---
 
-## 📌 Cara Pakai
+<div align="center">
 
-### 1. Persiapan Folder
-1. Pada **akun Google lama/pengirim**, bagikan (**Share**) folder yang ingin dipindahkan ke **akun Google baru/tujuan** (minimal akses **Viewer** agar bisa dibaca dan disalin).
-2. Pada **akun Google baru/tujuan**, buat (atau pilih) satu **folder kosong** sebagai wadah tujuan.
-3. Salin **URL** atau **ID Folder** dari kedua folder tersebut.
-   > Contoh URL: `https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz`  
-   > (Kamu bisa langsung tempel URL lengkapnya atau hanya ID-nya saja.)
+**[KENAPA ADA INI](#-kenapa-ada-ini) •
+[CARA PAKAI](#-cara-pakai) •
+[CARA KERJA](#-cara-kerja) •
+[BATASAN](#%EF%B8%8F-batasan) •
+[FILE](#-isi-repo) •
+[LISENSI](#%EF%B8%8F-lisensi)**
 
-### 2. Buka & Konfigurasi di Google Colab
-1. Klik tombol **Open In Colab** di bagian atas halaman ini (atau upload file [`V1_1_Transfer_Ownership_Automatic.ipynb`](V1_1_Transfer_Ownership_Automatic.ipynb) ke Google Drive kamu).
-2. Isi form konfigurasi pada cell kode:
-   - **`SOURCE_FOLDER_ID`**: ID atau URL folder sumber (dari akun pengirim).
-   - **`TARGET_FOLDER_ID`**: ID atau URL folder tujuan (di akun penerima).
-   - **`COPY_DELAY_SECONDS`**: Jeda antar penyalinan file dalam detik (default `1.0` detik untuk menjaga stabilitas & menghindari rate limit).
+</div>
 
-### 3. Jalankan & Pilih Mode
-1. Klik tombol **Run (▶)** pada cell.
-2. Saat diminta autentikasi, **login menggunakan akun Google tujuan (penerima ownership)**.
-3. Periksa info akun & sisa kuota yang tampil di layar, lalu pilih mode operasi:
-   - **`1` — Mode Verify Only (Read-Only):**  
-     Hanya memindai, menganalisis shortcut, dan membandingkan isi folder sumber vs folder tujuan. **Tidak membuat folder atau menyalin file apa pun.** Cocok untuk audit awal.
-   - **`2` — Mode Verify & Transfer (Pindahkan):**  
-     Memverifikasi tiap folder lalu langsung menyalin file yang belum berpindah (berdasarkan kepemilikan & deteksi duplikat) ke folder tujuan.
+<br />
 
-### 4. Unduh Laporan
-Setelah selesai (atau jika dihentikan dengan *Interrupt* / kuota penuh), file **`laporan_verifikasi.csv`** otomatis tersimpan di panel **Files** (ikon folder di sidebar kiri Colab) berisi detail status setiap file/folder.
+# 🧐 Kenapa ada ini
 
----
+Google Drive tidak punya tombol "pindahin semua file ke akun lain", apalagi kalau akunnya beda domain atau salah satunya akun pribadi. Cara manualnya: download lalu upload ulang, atau *Make a copy* satu-satu. Kalau isinya ratusan file dengan subfolder bertingkat, itu capek dan gampang ada yang kelewat.
 
-## 🧠 Bagaimana Mekanismenya Bekerja?
+Notebook ini melakukan *Make a copy* itu secara otomatis, dari akun tujuan. Hasil salinan otomatis **dimiliki akun tujuan**, struktur foldernya sama, dan setiap file dicatat di laporan CSV supaya bisa dicek.
 
-1. **Resolusi Root & Validasi Keamanan:** Mengubah input URL/ID menjadi Folder ID, memastikan folder tidak berada di Trash, bukan folder yang sama, dan folder tujuan tidak berada di dalam folder sumber.
-2. **Pemetaan Folder Tujuan:** Memeriksa item asli (mengabaikan shortcut di tujuan) berdasarkan nama, ukuran, dan `mimeType` agar file yang sudah pernah disalin tidak terduplikasi jika script dijalankan ulang (*resumable*).
-3. **Pengecekan Owner Asli:** Jika file sudah dimiliki oleh akun tujuan (`owners[].me == True`), file otomatis dilewati (`SUDAH PINDAH`).
-4. **Penyalinan Aman (`files().copy`):** Karena Google Drive tidak mengizinkan transfer ownership lintas akun pribadi/organisasi secara langsung pada banyak kasus, script menyalin file menggunakan akun tujuan sehingga salinan baru **100% dimiliki oleh akun tujuan**.
+Yang ditangani:
 
----
+- Folder bertingkat, termasuk shortcut folder dan shortcut file (shortcut diikuti sampai ke file aslinya).
+- Dijalankan ulang tanpa menggandakan file. File yang sudah ada di tujuan dilewati.
+- Rate limit dari Google (otomatis nunggu lalu coba lagi) dan kuota penuh (berhenti, laporan tetap disimpan).
 
-## 📁 Isi Repositori
+# 📖 Cara pakai
+
+**1. Siapkan folder**
+
+- Di akun lama, share folder yang mau dipindah ke akun baru (minimal *Viewer*).
+- Di akun baru, buat folder kosong sebagai tujuan. Folder ini **tidak boleh** berada di dalam folder sumber.
+- Salin link atau ID kedua folder. Dua-duanya boleh, contoh:
+  `https://drive.google.com/drive/folders/1AbCdEf...` atau cukup `1AbCdEf...`
+
+**2. Buka notebook**
+
+Klik tombol **Buka di Colab** di atas, atau upload [`V1_1_Transfer_Ownership_Automatic.ipynb`](V1_1_Transfer_Ownership_Automatic.ipynb) ke Drive kamu lalu buka dengan Colab.
+
+**3. Isi form**
+
+| Kolom | Isi |
+| --- | --- |
+| `SOURCE_FOLDER_ID` | Link/ID folder sumber (akun lama) |
+| `TARGET_FOLDER_ID` | Link/ID folder tujuan (akun baru) |
+| `COPY_DELAY_SECONDS` | Jeda antar file, default `1.0`. Naikkan kalau sering kena rate limit |
+
+**4. Run dan login**
+
+Jalankan cell, lalu login dengan **akun tujuan** (akun penerima), bukan akun lama. Nama akun dan sisa kuota akan ditampilkan, cek dulu sebelum lanjut.
+
+**5. Pilih mode**
+
+- `1` Verify saja: cuma baca dan bandingkan sumber vs tujuan, tidak ada yang dibuat atau disalin. Jalankan ini dulu.
+- `2` Verify dan pindahkan: salin file yang belum ada di tujuan, folder demi folder.
+
+**6. Ambil laporan**
+
+`laporan_verifikasi.csv` muncul di panel *Files* di sidebar Colab (ikon folder). Isinya status tiap file/folder. Download sebelum menutup sesi, karena file di Colab hilang saat runtime berhenti.
+
+# ⚙️ Cara kerja
+
+Per folder, urutannya begini:
+
+1. List isi folder sumber, ikuti shortcut sampai target aslinya.
+2. Bandingkan dengan isi folder tujuan (nama, ukuran, tipe file).
+3. File yang sudah dimiliki akun tujuan atau sudah ada salinannya ditandai *sudah pindah*.
+4. Di mode 2, sisanya disalin lewat `files.copy`, lalu lanjut ke subfolder.
+
+Shortcut yang menunjuk ke folder induknya (loop) dilewati dan dicatat. Shortcut yang rusak atau targetnya di Trash juga dicatat, tidak bikin proses berhenti.
+
+# ⚠️ Batasan
+
+- Ini **menyalin**, bukan memindahkan. File asli di akun lama tetap ada dan bisa dihapus manual setelah hasilnya dicek.
+- Salinan memakai kuota akun tujuan. Kalau penuh, proses berhenti dan bisa dilanjut setelah kuota ditambah.
+- File yang pemiliknya melarang penyalinan (*Prevent viewers from downloading, printing, and copying*) tidak bisa disalin. Statusnya `TIDAK BISA DISALIN` di laporan.
+- Tanggal dibuat, riwayat versi, komentar, dan pengaturan sharing tidak ikut terbawa. Namanya juga salinan baru.
+- Akses ke Drive lewat Colab memakai izin penuh ke Drive akun tujuan. Kodenya terbuka di repo ini, silakan baca dulu sebelum dijalankan.
+
+# 📁 Isi repo
 
 | File | Keterangan |
-| :--- | :--- |
-| [`V1_1_Transfer_Ownership_Automatic.ipynb`](V1_1_Transfer_Ownership_Automatic.ipynb) | Notebook utama untuk dijalankan di Google Colab. |
-| [`v1_1_transfer_ownership_automatic.py`](v1_1_transfer_ownership_automatic.py) | Versi skrip Python (mendukung Colab maupun eksekusi lokal dengan OAuth `credentials.json`). |
-| [`LICENSE`](LICENSE) | Lisensi MIT. |
+| --- | --- |
+| [`V1_1_Transfer_Ownership_Automatic.ipynb`](V1_1_Transfer_Ownership_Automatic.ipynb) | Notebook utama untuk Colab |
+| [`v1_1_transfer_ownership_automatic.py`](v1_1_transfer_ownership_automatic.py) | Versi skrip. Di luar Colab butuh `credentials.json` OAuth Desktop |
 
----
+# ✍️ Kontribusi
 
-## ⚠️ Catatan & Batasan
+Nemu bug atau punya ide? Buka [issue](https://github.com/Atmeg23/transfer-ownership-google-drive/issues) atau kirim pull request.
 
-- **Kuota Penyimpanan:** File yang disalin akan memakan kuota penyimpanan pada **akun tujuan**. Jika kuota penuh, proses berhenti otomatis dan dapat dilanjutkan kapan saja setelah kuota ditambah.
-- **File dengan Izin Terbatas:** File yang diblokir oleh pemilik asli (`capabilities.canCopy = False`) tidak dapat disalin dan akan dicatat di CSV sebagai `TIDAK BISA DISALIN`.
-- **Akun Login:** Pastikan kamu login di Colab dengan **akun tujuan** (penerima file), bukan akun pengirim.
+# ⚖️ Lisensi
 
----
-
-## 📄 Lisensi
-
-Proyek ini dirilis di bawah lisensi [MIT](LICENSE).
+[MIT](LICENSE). Pakai dengan risiko sendiri, dan selalu coba mode 1 dulu.
