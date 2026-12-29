@@ -11,7 +11,7 @@ Copy a Google Drive folder to another account using Google Colab.
 <img src='https://img.shields.io/github/license/Atmeg23/transfer-ownership-google-drive?style=for-the-badge'>
 </a>
 
-**English** • [Bahasa Indonesia](#-bahasa-indonesia)
+**English** • [Bahasa Indonesia](#bahasa-indonesia)
 
 </div>
 
