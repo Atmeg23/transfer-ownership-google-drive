@@ -17,7 +17,7 @@ Copy a Google Drive folder to another account using Google Colab.
 
 ---
 
-# 🇬🇧 English
+# English
 
 ## What it does
 
@@ -50,7 +50,7 @@ It can be re-run safely: files that already exist in the destination are skipped
 
 ---
 
-# 🇮🇩 Bahasa Indonesia
+# Bahasa Indonesia
 
 ## Fungsinya
 
