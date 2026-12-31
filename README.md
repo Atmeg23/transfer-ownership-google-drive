@@ -34,8 +34,9 @@ It can be re-run safely: files that already exist in the destination are skipped
    - `SOURCE_FOLDER_ID`: link or ID of the source folder
    - `TARGET_FOLDER_ID`: link or ID of the destination folder
    - `COPY_DELAY_SECONDS`: delay between files (default `1.0`; raise it if you hit rate limits)
+   - `MODE_OPERASI`: pick the mode directly here (recommended), or leave it on manual prompt
 5. Run the cell and log in with the **new (destination) account**.
-6. Choose a mode:
+6. Mode options:
    - `1` Verify only. Read-only, nothing is copied. Run this first.
    - `2` Verify and copy.
 7. Download `laporan_verifikasi.csv` from the Colab *Files* panel before closing the session.
@@ -67,8 +68,9 @@ Aman dijalankan ulang: file yang sudah ada di tujuan dilewati.
    - `SOURCE_FOLDER_ID`: link atau ID folder sumber
    - `TARGET_FOLDER_ID`: link atau ID folder tujuan
    - `COPY_DELAY_SECONDS`: jeda antar file (default `1.0`; naikkan kalau kena rate limit)
+   - `MODE_OPERASI`: pilih mode langsung di sini (disarankan), atau biarkan untuk input manual
 5. Jalankan cell, lalu login dengan **akun baru (tujuan)**.
-6. Pilih mode:
+6. Pilihan mode:
    - `1` Verify saja. Hanya baca, tidak ada yang disalin. Jalankan ini dulu.
    - `2` Verify dan salin.
 7. Download `laporan_verifikasi.csv` dari panel *Files* di Colab sebelum menutup sesi.

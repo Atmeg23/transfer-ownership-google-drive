@@ -17,6 +17,7 @@ import os
 import random
 import re
 import time
+import unicodedata
 from urllib.parse import parse_qs, urlparse
 
 from googleapiclient.discovery import build
@@ -37,6 +38,9 @@ TARGET_FOLDER_ID = '' #@param {type:"string"}
 
 # Jeda antar penyalinan file (detik) untuk mengurangi risiko rate limit
 COPY_DELAY_SECONDS = 1.0 #@param {type:"number"}
+
+# Pilih Mode Operasi langsung di Form Colab (disarankan agar bebas bug input() Colab)
+MODE_OPERASI = "Tanya Saat Dijalankan (Input Manual)" #@param ["Tanya Saat Dijalankan (Input Manual)", "1. Hanya VERIFY (Read-Only)", "2. VERIFY 1 Folder & LANGSUNG PINDAHKAN"]
 # =================================================
 
 # ================= CONSTANTS =====================
@@ -1130,6 +1134,61 @@ def resolve_root_folder(folder_id, label):
     }
 
 
+# ================= MODE SELECTION ================
+def bersihkan_pilihan_mode(raw_text):
+    """Bersihkan karakter tersembunyi dari input() Colab dan kembalikan '1', '2', atau None."""
+    normalized = unicodedata.normalize('NFKC', str(raw_text))
+    digits_only = re.sub(r'[^0-9]', '', normalized)
+    if digits_only in ('1', '2'):
+        return digits_only
+    return None
+
+
+def pilih_mode_operasi():
+    """Ambil mode dari dropdown MODE_OPERASI atau input manual dengan sanitasi & retry."""
+    preset = str(MODE_OPERASI).strip()
+    if preset.startswith('1'):
+        print(f"\n🎛️ Mode dipilih dari Form Colab: {preset}")
+        return 1
+    if preset.startswith('2'):
+        print(f"\n🎛️ Mode dipilih dari Form Colab: {preset}")
+        return 2
+
+    print("\nSilahkan pilih operasi yang ingin dijalankan:")
+    print("1. Hanya VERIFY file & folder (Bandingkan Source & Tujuan + Analisis Shortcut)")
+    print("2. VERIFY 1 Folder & LANGSUNG PINDAHKAN (Termasuk Shortcut Folder & File)")
+    print("-" * 66)
+
+    max_attempts = 3
+    for attempt in range(1, max_attempts + 1):
+        try:
+            raw = input("Masukkan angka pilihan (1 atau 2): ")
+        except EOFError:
+            print(
+                "\n⚠️ Input tidak tersedia (EOF). Menggunakan Mode Aman (1. Hanya Verify).\n"
+                "💡 Gunakan dropdown MODE_OPERASI di Form Colab agar tidak perlu input manual."
+            )
+            return 1
+
+        cleaned = bersihkan_pilihan_mode(raw)
+        if cleaned == '1':
+            return 1
+        if cleaned == '2':
+            return 2
+
+        sisa = max_attempts - attempt
+        print(f"⚠️ Pilihan tidak valid. Input terbaca secara mentah: {repr(raw)}")
+        if sisa > 0:
+            print(f"   Silahkan ketik angka 1 atau 2 saja ({sisa} percobaan tersisa).")
+
+    print(
+        "\n⚠️ Gagal membaca pilihan yang valid setelah 3 percobaan. "
+        "Menggunakan Mode Aman (1. Hanya Verify).\n"
+        "💡 Disarankan pilih mode langsung lewat dropdown MODE_OPERASI di Form Colab."
+    )
+    return 1
+
+
 # ================= MAIN EXECUTION ================
 def main():
     global MODE, drive_service
@@ -1145,21 +1204,11 @@ def main():
         drive_service = build_drive_service()
         tampilkan_info_akun()
 
-        print("\nSilahkan pilih operasi yang ingin dijalankan:")
-        print("1. Hanya VERIFY file & folder (Bandingkan Source & Tujuan + Analisis Shortcut)")
-        print("2. VERIFY 1 Folder & LANGSUNG PINDAHKAN (Termasuk Shortcut Folder & File)")
-        print("-" * 66)
-
-        pilihan = input("Masukkan angka pilihan (1 atau 2): ").strip()
-        if pilihan == '1':
-            MODE = 1
+        MODE = pilih_mode_operasi()
+        if MODE == 1:
             print("\n▶️ Menjalankan MODE 1: Hanya Verifikasi & Pembuatan Laporan (Read-Only)...")
-        elif pilihan == '2':
-            MODE = 2
-            print("\n▶️ Menjalankan MODE 2: Fokus 1 Folder (Verify → Langsung Pindahkan)...")
         else:
-            MODE = 1
-            print("\n⚠️ Pilihan tidak valid. Menggunakan Mode Aman (1. Hanya Verify).")
+            print("\n▶️ Menjalankan MODE 2: Fokus 1 Folder (Verify → Langsung Pindahkan)...")
 
         print("-" * 66)
         print("⏳ Memvalidasi folder sumber & tujuan...")
